@@ -2,6 +2,7 @@ import express, { type Express } from "express";
 import dotenv from "dotenv";
 import path from "path";
 import { jsonAnime, jsonManga } from "./data.ts";
+import type { Manga } from "../Interfaces/interfaces.ts";
 dotenv.config();
 
 const app : Express = express();
@@ -16,19 +17,52 @@ app.set("port", process.env.PORT || 3000);
 app.get("/", async(req, res) => {
     try {
         const manga = await jsonManga();
-        if (manga) {
-            res.render("index", {
-                manga: manga,
-                message: "Hello World"
+        let search: string = typeof req.query.search === "string" ? req.query.search : "";
+        let sortField: string = typeof req.query.sortField === "string" ? req.query.sortField : "";
+        let sortDirection: string = typeof req.query.sortDirection === "string" ? req.query.sortDirection : "asc";
+
+        let resultaat: Manga[] = manga.filter((m) => {
+            return m.title.toLocaleLowerCase().includes(search.toLocaleLowerCase());
+        });
+
+        if (sortField !== "") {
+            resultaat.sort((a, b) => {
+                const valueA = (a as any)[sortField];
+                const valueB = (b as any)[sortField];
+                
+                let comparison = 0;
+
+                if (typeof valueA === "string" && typeof valueB === "string") {
+                    comparison = valueA.localeCompare(valueB);
+                } else if (typeof valueA === "number" && typeof valueB === "number") {
+                    comparison = valueA - valueB;
+                } else if (typeof valueA === "boolean" && typeof valueB === "boolean") {
+                    comparison = valueA === valueB ? 0 : valueA ? -1 : 1;
+                }
+
+                return sortDirection === "desc" ? -comparison : comparison;
             });
-        } else {
-            // Stuur een response als er geen data is, anders blijft de browser hangen
-            res.status(404).send("Geen manga gevonden.");
         }
+
+        res.render("index", {
+            manga: resultaat,
+            search: search,
+            sortField: sortField,
+            sortDirection: sortDirection
+        });
+
     } catch (error) {
-        // Vang fouten op zodat de server niet crasht
         console.error("Er ging iets mis bij het ophalen van de manga:", error);
         res.status(500).send("Interne server fout.");
+    }
+});
+
+app.get("/manga/:index", async(req, res) => {
+    try {
+        const manga = await jsonManga();
+        res.send(manga[Number(req.params.index)]);
+    } catch (error) {
+        res.status(404).send("Geen manga gevonden.");
     }
 });
 
