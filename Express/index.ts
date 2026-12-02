@@ -1,11 +1,11 @@
 import express, { type Express } from "express";
 import dotenv from "dotenv";
 import path from "path";
-import { jsonAnime, jsonManga } from "./data.ts";
+import { jsonManga, jsonCharacters } from "./data.ts";
 import type { Manga } from "../Interfaces/interfaces.ts";
 dotenv.config();
 
-const app : Express = express();
+const app: Express = express();
 
 app.set("view engine", "ejs");
 app.use(express.json());
@@ -14,7 +14,8 @@ app.use(express.static(path.join(import.meta.dirname, "public")));
 app.set('views', path.join(import.meta.dirname, "views"));
 
 app.set("port", process.env.PORT || 3000);
-app.get("/", async(req, res) => {
+
+app.get("/", async (req, res) => {
     try {
         const manga = await jsonManga();
         let search: string = typeof req.query.search === "string" ? req.query.search : "";
@@ -29,9 +30,7 @@ app.get("/", async(req, res) => {
             resultaat.sort((a, b) => {
                 const valueA = (a as any)[sortField];
                 const valueB = (b as any)[sortField];
-                
                 let comparison = 0;
-
                 if (typeof valueA === "string" && typeof valueB === "string") {
                     comparison = valueA.localeCompare(valueB);
                 } else if (typeof valueA === "number" && typeof valueB === "number") {
@@ -39,30 +38,69 @@ app.get("/", async(req, res) => {
                 } else if (typeof valueA === "boolean" && typeof valueB === "boolean") {
                     comparison = valueA === valueB ? 0 : valueA ? -1 : 1;
                 }
-
                 return sortDirection === "desc" ? -comparison : comparison;
             });
         }
 
         res.render("index", {
             manga: resultaat,
-            search: search,
-            sortField: sortField,
-            sortDirection: sortDirection
+            search,
+            sortField,
+            sortDirection
         });
-
     } catch (error) {
-        console.error("Er ging iets mis bij het ophalen van de manga:", error);
+        console.error(error);
         res.status(500).send("Interne server fout.");
     }
 });
 
-app.get("/manga/:index", async(req, res) => {
+app.get("/manga", (req, res) => res.redirect("/"));
+
+app.get("/manga/:id", async (req, res) => {
     try {
-        const manga = await jsonManga();
-        res.send(manga[Number(req.params.index)]);
+        const mangaList = await jsonManga();
+        const manga = mangaList.find(m => m.id === req.params.id);
+        if (!manga) {
+            return res.status(404).send("Manga niet gevonden.");
+        }
+        const characters = await jsonCharacters();
+        const mangaCharacters = characters.filter(c => c.mangaId === manga.id);
+        const mainCharacters = mangaCharacters.filter(c => c.role === "Main");
+        const sideCharacters = mangaCharacters.filter(c => c.role === "Side");
+
+        res.render("detailpage", {
+            mangaType: manga,
+            mainCharacters,
+            sideCharacters
+        });
     } catch (error) {
-        res.status(404).send("Geen manga gevonden.");
+        console.error(error);
+        res.status(500).send("Interne server fout.");
+    }
+});
+
+app.get("/characters", async (req, res) => {
+    try {
+        const characters = await jsonCharacters();
+        const sorted = characters.sort((a, b) => a.name.localeCompare(b.name));
+        res.render("characters", { characters: sorted });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Interne server fout.");
+    }
+});
+
+app.get("/characters/:id", async (req, res) => {
+    try {
+        const characters = await jsonCharacters();
+        const character = characters.find(c => c.id === req.params.id);
+        if (!character) {
+            return res.status(404).send("Character niet gevonden.");
+        }
+        res.render("characterDetail", { character });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Interne server fout.");
     }
 });
 

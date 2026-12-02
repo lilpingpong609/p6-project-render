@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= character.name %> - Details</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/detailPage.css">
+</head>
+<body>
+    <%- include("partials/nav") %>
+
+    <div class="detail-container">
+        <div class="manga-card">
+            <img src="<%= character.imageUrl %>" alt="<%= character.name %>" class="card-image">
+            
+            <div class="card-content">
+                <h2 class="card-title"><%= character.name %></h2>
+                
+                <p class="card-description">
+                    <%= character.description %>
+                </p>
+                
+                <ul class="card-details">
+                    <li><span class="label">Role:</span> <%= character.role %></li>
+                    <li><span class="label">Age:</span> <%= character.age %></li>
+                    <li><span class="label">Affiliation:</span> <%= character.affiliation %></li>
+                </ul>
+
+                <div class="themes-container">
+                    <span class="label">Abilities:</span>
+                    <div class="abilities-list" style="margin-top: 8px;">
+                        <% for (const ability of character.abilities) { %>
+                            <span class="badge-ability"><%= ability %></span>
+                        <% } %>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 15px; margin-top: 20px;">
+                    <a href="/manga/<%= character.mangaId %>" class="back-button" style="margin-top: 0;">← Back to Manga</a>
+                    <a href="/characters" class="back-button" style="margin-top: 0;">← All Characters</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

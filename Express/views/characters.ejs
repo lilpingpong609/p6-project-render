@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/detailPage.css">
+    <title>All Characters</title>
+</head>
+<body>
+    <%- include("partials/nav") %>
+    <div class="container">
+        <div class="characters-header">
+            <h1>All Characters</h1>
+        </div>
+        <div class="character-grid">
+            <% characters.forEach(c => { %>
+                <a href="/characters/<%= c.id %>" class="character-card-link">
+                    <div class="character-card-small">
+                        <img src="<%= c.imageUrl %>" alt="<%= c.name %>">
+                        <p><%= c.name %></p>
+                        <span class="role-badge <%= c.role === 'Main' ? 'role-main' : 'role-side' %>"><%= c.role %></span>
+                    </div>
+                </a>
+            <% }) %>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= mangaType.title %> - Details</title>
+    <link rel="stylesheet" href="/css/detailPage.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include("partials/nav") %>
+
+    <div class="detail-container">
+        <div class="manga-card">
+            <img src="<%= mangaType.imageUrl %>" alt="<%= mangaType.title %>" class="card-image">
+            <div class="card-content">
+                <h2 class="card-title"><%= mangaType.title %></h2>
+                <p class="card-description"><%= mangaType.description %></p>
+                <ul class="card-details">
+                    <li><span class="label">Volumes:</span> <%= mangaType.volume %></li>
+                    <li><span class="label">Ongoing:</span> <%= mangaType.isOngoing ? 'Yes' : 'No' %></li>
+                    <li><span class="label">Release Date:</span> <%= mangaType.releaseDate %></li>
+                    <li>
+                        <span class="label">Genre:</span> 
+                        <span class="badge-rarity"><%= mangaType.genre %></span>
+                    </li>
+                    <li><span class="label">ID:</span> <%= mangaType.id %></li>
+                </ul>
+                <div class="themes-container">
+                    <span class="label">Themes:</span>
+                    <div class="abilities-list" style="margin-top: 8px;">
+                        <% for (const mt of mangaType.themes) { %>
+                            <span class="badge-ability"><%= mt %></span>
+                        <% } %>
+                    </div>
+                </div>
+                <a href="/" class="back-button">← Back to overview</a>
+            </div>
+        </div>
+
+        <div class="characters-section">
+            <h2>Main Characters</h2>
+            <div class="character-grid">
+                <% if (mainCharacters.length > 0) { %>
+                    <% mainCharacters.forEach(c => { %>
+                        <a href="/characters/<%= c.id %>" class="character-card-link">
+                            <div class="character-card-small">
+                                <img src="<%= c.imageUrl %>" alt="<%= c.name %>">
+                                <p><%= c.name %></p>
+                            </div>
+                        </a>
+                    <% }) %>
+                <% } else { %>
+                    <p>No main characters found.</p>
+                <% } %>
+            </div>
+
+            <h2>Side Characters</h2>
+            <div class="character-grid">
+                <% if (sideCharacters.length > 0) { %>
+                    <% sideCharacters.forEach(c => { %>
+                        <a href="/characters/<%= c.id %>" class="character-card-link">
+                            <div class="character-card-small">
+                                <img src="<%= c.imageUrl %>" alt="<%= c.name %>">
+                                <p><%= c.name %></p>
+                            </div>
+                        </a>
+                    <% }) %>
+                <% } else { %>
+                    <p>No side characters found.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
