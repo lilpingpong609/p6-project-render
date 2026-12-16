@@ -27,7 +27,8 @@
   "dependencies": {
     "dotenv": "^18.0.1",
     "ejs": "^6.0.1",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "mongodb": "^7.10.0"
   },
   "allowScripts": {
     "fsevents@2.3.3": true

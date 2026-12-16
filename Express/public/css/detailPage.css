@@ -1,10 +1,23 @@
+/* Scrollen aanzetten, enkel op de detailpagina */
+html:has(body.detail-page) {
+    height: auto;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+body.detail-page {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+}
+
 .detail-container {
     display: flex;
+    align-items: flex-start;
     gap: 40px;
     padding: 40px;
     flex: 1;
-    overflow-y: auto;
-    height: 100vh;
+    min-width: 0;
     box-sizing: border-box;
 }
 
@@ -87,6 +100,7 @@
 
 .characters-section {
     flex: 1;
+    min-width: 0;
 }
 
 .characters-section h2 {
@@ -121,11 +135,25 @@
     text-decoration: underline;
 }
 
+body.detail-page .container {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+    flex: 1;
+    min-width: 0;
+}
+
+body.detail-page .container .character-grid {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+}
+
 @media (max-width: 1024px) {
     .detail-container {
         flex-direction: column;
-        height: auto;
-        overflow-y: visible;
+        align-items: stretch;
         padding: 20px;
     }
     .manga-card {
