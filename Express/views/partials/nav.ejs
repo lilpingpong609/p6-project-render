@@ -30,6 +30,13 @@
                     <span>Characters</span>
                 </a>
             </li>
+
+            <% if (typeof user !== "undefined" && user) { %>
+                <li class="nav-user-item">
+                    <span class="nav-username">👤 <%= user.username %> (<%= user.role %>)</span>
+                    <a href="/logout" class="nav-logout">Uitloggen</a>
+                </li>
+            <% } %>
         </ul>
     </nav>
 </header>

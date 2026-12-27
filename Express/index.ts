@@ -1,8 +1,22 @@
 import express, { type Express } from "express";
 import dotenv from "dotenv";
 import path from "path";
-import {connectToMongoDB, InsertData, Search} from "./data.ts";
+import {
+    connectToMongoDB,
+    FindCharacters,
+    FindOnMangaID,
+    InsertData,
+    updateManga,
+    sorting,
+    EnsureDefaultUsers,
+    FindUserByUsername,
+    CreateUser
+} from "./data.ts";
 import type { Manga } from "../Interfaces/interfaces.ts";
+import { isLoggedIn,IsAdmin } from "./middleware/auth.ts";
+import session from "express-session";
+import bcrypt from "bcrypt";
+import crypto from "node:crypto";
 dotenv.config();
 
 const app: Express = express();
@@ -10,40 +24,71 @@ const app: Express = express();
 app.set("view engine", "ejs");
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(session({secret: process.env.SESSION_SECRET||"een-langewillekeurige-string",resave:false,saveUninitialized:false,cookie:{maxAge:7*24*60*60*1000}}))
 app.use(express.static(path.join(import.meta.dirname, "public")));
+app.use((req, res, next) => {
+    res.locals.user = req.session.user || null;
+    next();
+});
 app.set('views', path.join(import.meta.dirname, "views"));
 
 app.set("port", process.env.PORT || 3000);
+app.get("/login", (req, res) => {
+    if (req.session.user) return res.redirect("/");
+    res.render("login");
+});
 
-app.get("/", async (req, res) => {
+app.post("/login", async (req, res) => {
+    const { username, password } = req.body;
+    const user = await FindUserByUsername(username);
+
+    if (!user) return res.redirect("/login");
+
+    const klopt = await bcrypt.compare(password, user.password);
+    if (!klopt) return res.redirect("/login");
+
+    req.session.user = { id: user.id, username: user.username, role: user.role };
+    res.redirect("/");
+});
+
+app.get("/register", (req, res) => {
+    if (req.session.user) return res.redirect("/");
+    res.render("register");
+});
+
+app.post("/register", async (req, res) => {
+    const { username, password } = req.body;
+    const bestaatAl = await FindUserByUsername(username);
+    if (bestaatAl) {
+        return res.render("register", { error: "Gebruikersnaam bestaat al." });
+    }
+    const hash = await bcrypt.hash(password, 10);
+    await CreateUser({
+        id: crypto.randomUUID(),
+        username,
+        password: hash,
+        role: "USER"
+    });
+    res.redirect("/login");
+});
+
+app.get("/logout", (req, res) => {
+    req.session.destroy(() => res.redirect("/login"));
+});
+app.get("/",isLoggedIn, async (req, res) => {
     try {
-        await InsertData();
         let search: string = typeof req.query.search === "string" ? req.query.search : "";
         let sortField: string = typeof req.query.sortField === "string" ? req.query.sortField : "";
         let sortDirection: string = typeof req.query.sortDirection === "string" ? req.query.sortDirection : "asc";
 
-        let resultaat = await Search(search);
-        // if (sortField !== "") {
-        //     resultaat.sort((a, b) => {
-        //         const valueA = (a as any)[sortField];
-        //         const valueB = (b as any)[sortField];
-        //         let comparison = 0;
-        //         if (typeof valueA === "string" && typeof valueB === "string") {
-        //             comparison = valueA.localeCompare(valueB);
-        //         } else if (typeof valueA === "number" && typeof valueB === "number") {
-        //             comparison = valueA - valueB;
-        //         } else if (typeof valueA === "boolean" && typeof valueB === "boolean") {
-        //             comparison = valueA === valueB ? 0 : valueA ? -1 : 1;
-        //         }
-        //         return sortDirection === "desc" ? -comparison : comparison;
-        //     });
-        // }
+        let manga: Manga[] = await sorting(search, sortField, sortDirection);
 
         res.render("index", {
-            manga: resultaat,
-            search,
+            manga: manga,
+            search: search,
             sortField,
-            sortDirection
+            sortDirection,
+            user: req.session.user || null
         });
     } catch (error) {
         console.error(error);
@@ -53,56 +98,93 @@ app.get("/", async (req, res) => {
 
 app.get("/manga", (req, res) => res.redirect("/"));
 
-// app.get("/manga/:id", async (req, res) => {
-//     try {
-//         const mangaList = await jsonManga();
-//         const manga = mangaList.find(m => m.id === req.params.id);
-//         if (!manga) {
-//             return res.status(404).send("Manga niet gevonden.");
-//         }
-//         const characters = await jsonCharacters();
-//         const mangaCharacters = characters.filter(c => c.mangaId === manga.id);
-//         const mainCharacters = mangaCharacters.filter(c => c.role === "Main");
-//         const sideCharacters = mangaCharacters.filter(c => c.role === "Side");
+app.get("/manga/:id",isLoggedIn, async (req, res) => {
+    try {
+        const manga = await FindOnMangaID(req.params.id as string);
+        if (!manga) {
+            return res.status(404).send("Manga niet gevonden.");
+        }
+        
+        const characters = await FindCharacters();
+        const mangaCharacters = characters.filter(c => c.mangaId === manga.id);
+        const mainCharacters = mangaCharacters.filter(c => c.role === "Main");
+        const sideCharacters = mangaCharacters.filter(c => c.role === "Side");
 
-//         res.render("detailpage", {
-//             mangaType: manga,
-//             mainCharacters,
-//             sideCharacters
-//         });
-//     } catch (error) {
-//         console.error(error);
-//         res.status(500).send("Interne server fout.");
-//     }
-// });
+        res.render("detailpage", {
+            mangaType: manga,
+            mainCharacters,
+            sideCharacters
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Interne server fout.");
+    }
+});
 
-// app.get("/characters", async (req, res) => {
-//     try {
-//         const characters = await jsonCharacters();
-//         const sorted = characters.sort((a, b) => a.name.localeCompare(b.name));
-//         res.render("characters", { characters: sorted });
-//     } catch (error) {
-//         console.error(error);
-//         res.status(500).send("Interne server fout.");
-//     }
-// });
+app.get("/characters",isLoggedIn, async (req, res) => {
+    try {
+        const characters = await FindCharacters();
+        const sorted = characters.sort((a, b) => a.name.localeCompare(b.name));
+        res.render("characters", { characters: sorted });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Interne server fout.");
+    }
+});
 
-// app.get("/characters/:id", async (req, res) => {
-//     try {
-//         const characters = await jsonCharacters();
-//         const character = characters.find(c => c.id === req.params.id);
-//         if (!character) {
-//             return res.status(404).send("Character niet gevonden.");
-//         }
-//         res.render("characterDetail", { character });
-//     } catch (error) {
-//         console.error(error);
-//         res.status(500).send("Interne server fout.");
-//     }
-// });
+app.get("/characters/:id",isLoggedIn, async (req, res) => {
+    try {
+        const characters = await FindCharacters();
+        const character = characters.find(c => c.id === req.params.id);
+        if (!character) {
+            return res.status(404).send("Character niet gevonden.");
+        }
+        res.render("characterDetail", { character });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Interne server fout.");
+    }
+});
+app.get("/manga/:id/edit",isLoggedIn,IsAdmin, async (req, res) => {
+    try {
+        const manga = await FindOnMangaID(req.params.id as string);
+        if (!manga) {
+            return res.status(404).send("Manga niet gevonden.");
+        }
+        res.render("editManga", { manga: manga });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Interne server fout.");
+    }
+});
+app.post("/manga/:id/edit",isLoggedIn,IsAdmin,async(req,res)=>{
+    try {
+        const { title, description, volume, isOngoing, genre, releaseDate } = req.body;
 
-app.listen(app.get("port"), async() => {
-    await connectToMongoDB();
-    await InsertData();
-    console.log("Server started on http://localhost:" + app.get('port'));
+        await updateManga(req.params.id as string, {
+            title,
+            description,
+            volume: Number(volume),
+            isOngoing: isOngoing === "true",
+            genre,
+            releaseDate
+        });
+
+        res.redirect("/");
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Interne server fout.");
+    }
+})
+async function start() {
+    app.listen(app.get("port"), async() => {
+        await connectToMongoDB();
+        await InsertData();
+        await EnsureDefaultUsers();
+        console.log("Server started on http://localhost:" + app.get('port'));
+    });
+}
+start().catch(err => {
+    console.error("Opstarten mislukt:", err);
+    process.exit(1);
 });

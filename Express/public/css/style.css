@@ -308,6 +308,45 @@ header ul {
 
 .role-main { background-color: #fef08a; color: #854d0e; }
 .role-side { background-color: #e0f2fe; color: #0369a1; }
+/* Gebruiker + logout in de navigatie */
+.nav-user-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;           /* duwt het naar rechtsbuiten de ul */
+    list-style: none;
+    padding-left: 16px;
+}
+
+.nav-username {
+    font-size: 14px;
+    font-weight: 600;
+    color: #c5c5d8;
+    white-space: nowrap;
+}
+
+.nav-logout {
+    display: inline-block;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    border-radius: 8px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    transition: transform 0.15s, box-shadow 0.2s;
+}
+
+.nav-logout:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(231, 76, 60, 0.35);
+}
+
+.nav-logout:active {
+    transform: translateY(0);
+}
 
 @media (max-width: 768px) {
     body {

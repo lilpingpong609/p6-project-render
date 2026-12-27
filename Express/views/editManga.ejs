@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/detailPage.css">
+    <link rel="stylesheet" href="/css/editing.css">
+    <title>Edit: <%= manga.title %></title>
+</head>
+<body>
+    <%- include("partials/nav") %>
+
+    <div class="container">
+        <div class="search-container" style="display:flex; justify-content:space-between; align-items:center;">
+            <h1 style="margin:0;">Edit: <%= manga.title %></h1>
+            <a href="/" class="action-link">← Terug</a>
+        </div>
+
+        <div class="table-wrapper">
+            <form action="/manga/<%= manga.id %>/edit" method="POST" class="edit-form">
+
+                <div class="edit-row">
+                    <label for="title">Titel</label>
+                    <input type="text" id="title" name="title" value="<%= manga.title %>" required />
+                </div>
+
+                <div class="edit-row">
+                    <label for="description">Beschrijving</label>
+                    <textarea id="description" name="description" rows="4" required><%= manga.description %></textarea>
+                </div>
+
+                <div class="edit-row">
+                    <label for="volume">Volume</label>
+                    <input type="number" id="volume" name="volume" value="<%= manga.volume %>" min="0" required />
+                </div>
+
+                <div class="edit-row">
+                    <label for="isOngoing">Nog lopend?</label>
+                    <select id="isOngoing" name="isOngoing">
+                        <option value="true"  <%= manga.isOngoing ? "selected" : "" %>>Ja</option>
+                        <option value="false" <%= !manga.isOngoing ? "selected" : "" %>>Nee</option>
+                    </select>
+                </div>
+
+                <div class="edit-row">
+                    <label for="genre">Genre</label>
+                    <select id="genre" name="genre">
+                        <option value="Action"        <%= manga.genre === "Action"        ? "selected" : "" %>>Action</option>
+                        <option value="Adventure"     <%= manga.genre === "Adventure"     ? "selected" : "" %>>Adventure</option>
+                        <option value="Comedy"        <%= manga.genre === "Comedy"        ? "selected" : "" %>>Comedy</option>
+                        <option value="Drama"         <%= manga.genre === "Drama"         ? "selected" : "" %>>Drama</option>
+                        <option value="Fantasy"       <%= manga.genre === "Fantasy"       ? "selected" : "" %>>Fantasy</option>
+                        <option value="Horror"        <%= manga.genre === "Horror"        ? "selected" : "" %>>Horror</option>
+                        <option value="Romance"       <%= manga.genre === "Romance"       ? "selected" : "" %>>Romance</option>
+                        <option value="Sci-Fi"        <%= manga.genre === "Sci-Fi"        ? "selected" : "" %>>Sci-Fi</option>
+                        <option value="Slice of Life" <%= manga.genre === "Slice of Life" ? "selected" : "" %>>Slice of Life</option>
+                        <option value="Sports"        <%= manga.genre === "Sports"        ? "selected" : "" %>>Sports</option>
+                        <option value="Thriller"      <%= manga.genre === "Thriller"      ? "selected" : "" %>>Thriller</option>
+                    </select>
+                </div>
+
+                <div class="edit-row">
+                    <label for="releaseDate">Release date</label>
+                    <input type="date" id="releaseDate" name="releaseDate" value="<%= manga.releaseDate %>" required />
+                </div>
+
+                <div class="edit-actions">
+                    <button type="submit" class="btn-save">Opslaan</button>
+                    <a href="/" class="action-link">Annuleren</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</body>
+</html>
