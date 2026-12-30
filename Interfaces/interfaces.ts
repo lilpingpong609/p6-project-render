@@ -1,42 +1,30 @@
-// Een anime die bij een manga hoort
-export interface Anime {
-    id: string;
-    studio: string;
-    episodes: number;
-    isFinished: boolean; // true = de anime is afgelopen
-}
-
-// Een manga, met de bijhorende anime erin
 export interface Manga {
     id: string;
     title: string;
-    discription: string;
+    description: string;
     volume: number;
-    isOngoing: boolean;  // true = de manga loopt nog
+    isOngoing: boolean;
     releaseDate: string;
     imageUrl: string;
     genre: string;
-    themes: string[];   
-    anime: Anime;
+    themes: string[];
+    animeId: string; 
 }
 
-// Uitgebreide versie van een anime, met extra info
-export interface AnimeExtended {
+export interface Character {
     id: string;
-    title: string;
-    studio: string;
-    episodes: number;
-    isFinished: boolean;
-    studioLocation: string;
-    averageRating: number;
+    name: string;
+    imageUrl: string;
+    description: string;
+    role: "Main" | "Side";
+    mangaId: string;
+    age: number;
+    abilities: string[];
+    affiliation: string;
 }
-
-// De rollen die een gebruiker kan hebben
-export type Role = "ADMIN" | "USER";
-
-// Een gebruiker van de website
 export interface User {
-    username: string;
-    password: string; // hier staat de gehashte versie, nooit het echte wachtwoord
-    role: Role;
+    id: string,
+    username: string,
+    password: string,
+    role: "ADMIN" | "USER"
 }

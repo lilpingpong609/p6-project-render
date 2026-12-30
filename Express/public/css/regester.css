@@ -1,0 +1,143 @@
+/* ===== Registreren-pagina ===== */
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    background: #fafafa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* De kaart — geen extra hoogte, stopt direct na de content */
+.container {
+    width: 100%;
+    max-width: 340px;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    display: block !important;
+    padding: 18px 24px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+}
+
+/* Titel */
+.search-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.search-container h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #111;
+    text-align: center;
+}
+
+/* Reset table-wrapper */
+.table-wrapper {
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+}
+
+/* Foutmelding */
+.table-wrapper p {
+    margin: 0 0 10px;
+    padding: 7px 10px;
+    background: #fff5f5;
+    border: 1px solid #ffc9c9;
+    border-radius: 6px;
+    color: #c92a2a;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Formulier */
+.edit-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.edit-row {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 10px;
+}
+
+.edit-row label {
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #111;
+}
+
+.edit-row input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 13px;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease;
+}
+
+.edit-row input:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+/* Acties */
+.edit-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.btn-save {
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    background: #111;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.btn-save:hover {
+    opacity: 0.85;
+}
+
+.action-link {
+    text-align: center;
+    font-size: 13px;
+    color: #666;
+    text-decoration: none;
+}
+
+.action-link:hover {
+    color: #111;
+    text-decoration: underline;
+}

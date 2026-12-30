@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/detailPage.css">
+    <title>Manga</title>
+</head>
+<body class="detail-page">
+    <%- include("partials/nav") %>
+    <div class="container">
+        <div class="characters-header">
+            <h1>Manga</h1>
+        </div>
+        <div class="manga-grid">
+            <% manga.forEach(m => { %>
+                <a href="/manga/<%= m.id %>" class="manga-card-link">
+                    <div class="manga-card-small">
+                        <img src="<%= m.imageUrl %>" alt="<%= m.name %>">
+                        <p><%= m.title %></p>
+                    </div>
+                </a>
+            <% }) %>
+        </div>

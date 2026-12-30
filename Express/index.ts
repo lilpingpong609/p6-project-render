@@ -10,7 +10,8 @@ import {
     sorting,
     EnsureDefaultUsers,
     FindUserByUsername,
-    CreateUser
+    CreateUser,
+    FindManga
 } from "./data.ts";
 import type { Manga } from "../Interfaces/interfaces.ts";
 import { isLoggedIn,IsAdmin } from "./middleware/auth.ts";
@@ -39,16 +40,20 @@ app.get("/login", (req, res) => {
 });
 
 app.post("/login", async (req, res) => {
-    const { username, password } = req.body;
-    const user = await FindUserByUsername(username);
+    try {
+        const { username, password } = req.body;
+        const user = await FindUserByUsername(username);
 
-    if (!user) return res.redirect("/login");
-
-    const klopt = await bcrypt.compare(password, user.password);
-    if (!klopt) return res.redirect("/login");
-
-    req.session.user = { id: user.id, username: user.username, role: user.role };
-    res.redirect("/");
+        const klopt = user ? await bcrypt.compare(password, user.password) : false;
+        if (!user || !klopt) {
+                return res.render("login", { error: "Gebruikersnaam of wachtwoord is fout." });
+        }
+        req.session.user = { id: user.id, username: user.username, role: user.role };
+        res.redirect("/");
+    } catch (error) {
+        console.error(error);
+        res.render("login", { error: "Er ging iets mis, probeer opnieuw." });
+    }
 });
 
 app.get("/register", (req, res) => {
@@ -95,8 +100,6 @@ app.get("/",isLoggedIn, async (req, res) => {
         res.status(500).send("Interne server fout.");
     }
 });
-
-app.get("/manga", (req, res) => res.redirect("/"));
 
 app.get("/manga/:id",isLoggedIn, async (req, res) => {
     try {
@@ -157,6 +160,16 @@ app.get("/manga/:id/edit",isLoggedIn,IsAdmin, async (req, res) => {
         res.status(500).send("Interne server fout.");
     }
 });
+app.get("/manga", isLoggedIn,  async (req,res)=>{
+    try {
+        const manga = await FindManga()
+        const mangaSorted = manga.sort((a,b)=> a.title.localeCompare(b.title))
+        res.render("manga", {manga : mangaSorted})
+    } catch (error) {
+        console.error(error)
+        res.status(500).send("Interne server fout.");
+    }
+})
 app.post("/manga/:id/edit",isLoggedIn,IsAdmin,async(req,res)=>{
     try {
         const { title, description, volume, isOngoing, genre, releaseDate } = req.body;

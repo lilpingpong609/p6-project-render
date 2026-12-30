@@ -4,40 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/detailPage.css">
-    <link rel="stylesheet" href="/css/editing.css">
     <link rel="stylesheet" href="/css/login.css">
     <title>Login - Manga Shuffel</title>
 </head>
-<body>
+<body class="login-page">
 
-    <div class="container">
-        <div class="search-container" style="display:flex; justify-content:space-between; align-items:center;">
-            <h1 style="margin:0;">Login</h1>
-        </div>
+    <main class="login-card">
+        <h1>Login</h1>
+        <p class="login-sub">Welkom bij Manga Shuffel</p>
 
-        <div class="table-wrapper">
-            <% if (typeof error !== "undefined" && error) { %>
-                <p style="color: #e74c3c; font-weight: bold; margin-bottom: 15px;"><%= error %></p>
-            <% } %>
+        <% if (typeof error !== "undefined" && error) { %>
+            <p class="login-error" role="alert"><%= error %></p>
+        <% } %>
 
-            <form action="/login" method="POST" class="edit-form">
-                <div class="edit-row">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" required autocomplete="username" />
-                </div>
+        <form action="/login" method="POST" class="login-form">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required autocomplete="username">
 
-                <div class="edit-row">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required autocomplete="current-password" />
-                </div>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password">
 
-                <div class="edit-actions">
-                    <button type="submit" class="btn-save">Login</button>
-                    <a href="/register" class="action-link">Nog geen account? Registreer</a>
-                </div>
-            </form>
-        </div>
-    </div>
+            <button type="submit">Login</button>
+        </form>
+
+        <p class="login-footer">Nog geen account? <a href="/register" class="action-link">Registreer</a></p>
+    </main>
+
 </body>
 </html>

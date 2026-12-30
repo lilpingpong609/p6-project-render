@@ -12,6 +12,7 @@ body {
     min-height: 100vh;
 }
 
+
 header {
     width: 250px;
     background-color: #ffffff;
@@ -23,11 +24,16 @@ header {
     top: 0;
 }
 
+header nav {
+    height: 100%;
+}
+
 header ul {
     list-style: none;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    height: 100%;
 }
 
 .nav-link {
@@ -50,6 +56,54 @@ header ul {
     width: 24px;
     height: 24px;
 }
+
+
+.nav-user-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    padding: 16px 12px;
+    margin: auto 0;            
+    border-top: 1px solid #e5e5e5;
+    list-style: none;
+}
+
+.nav-username {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 18px;         
+    font-weight: 500;
+    color: #0f172a;            
+}
+
+.nav-username svg {
+    width: 24px;
+    height: 24px;
+}
+
+.nav-logout {
+    display: inline-block;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #e03131;
+    border-radius: 8px;
+    text-decoration: none;
+    min-width: 140px;
+    text-align: center;
+    transition: background-color 0.2s ease;
+}
+
+.nav-logout:hover {
+    background: #c92a2a;
+}
+
 
 .container {
     flex: 1;
@@ -98,6 +152,7 @@ header ul {
     color: #333;
     background: transparent;
 }
+
 
 .table-wrapper {
     overflow-x: auto;
@@ -240,6 +295,7 @@ header ul {
     text-decoration: underline;
 }
 
+
 .characters-header {
     padding: 24px;
     border-bottom: 1px solid #eee;
@@ -308,45 +364,7 @@ header ul {
 
 .role-main { background-color: #fef08a; color: #854d0e; }
 .role-side { background-color: #e0f2fe; color: #0369a1; }
-/* Gebruiker + logout in de navigatie */
-.nav-user-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-left: auto;           /* duwt het naar rechtsbuiten de ul */
-    list-style: none;
-    padding-left: 16px;
-}
 
-.nav-username {
-    font-size: 14px;
-    font-weight: 600;
-    color: #c5c5d8;
-    white-space: nowrap;
-}
-
-.nav-logout {
-    display: inline-block;
-    padding: 7px 14px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #ffffff;
-    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-    border-radius: 8px;
-    text-decoration: none;
-    letter-spacing: 0.3px;
-    white-space: nowrap;
-    transition: transform 0.15s, box-shadow 0.2s;
-}
-
-.nav-logout:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba(231, 76, 60, 0.35);
-}
-
-.nav-logout:active {
-    transform: translateY(0);
-}
 
 @media (max-width: 768px) {
     body {
@@ -360,13 +378,24 @@ header ul {
         padding: 10px;
         position: relative;
     }
+    header nav {
+        height: auto;
+    }
     header ul {
         flex-direction: row;
         justify-content: space-around;
+        align-items: center;
+        height: auto;
     }
     .nav-link {
         padding: 8px;
         font-size: 14px;
+    }
+    .nav-user-item {
+        margin: 0;
+        border-top: none;
+        flex-direction: row;
+        padding: 8px;
     }
     .container {
         margin: 15px;

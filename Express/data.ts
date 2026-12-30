@@ -28,10 +28,16 @@ export async function connectToMongoDB() {
     collectionManga = clientDb.collection<Manga>("manga")
     collectionCharacters = clientDb.collection<Character>("Characters")
     collectionUser = clientDb.collection<User>("users")
+    await clientDb.command({ ping: 1 }); 
     console.log("You successfully connected to MongoDB!");
     return client;
   } catch (err) {
-    console.error("Verbinding mislukt:", err);
+    const e = err as Error & { code?: string | number; cause?: unknown };
+    console.error("Verbinding mislukt");
+    console.error("Naam:", e.name);
+    console.error("Bericht:", e.message);
+    console.error("Code:", e.code);
+    console.error("Oorzaak:", e.cause);
     throw err;
   }
 }

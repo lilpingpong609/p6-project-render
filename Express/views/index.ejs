@@ -74,7 +74,9 @@
                             <% } %>
                         </td>
                         <td><a href="/manga/<%= m.id %>" class="action-link">View</a>
-                        <a href="manga/<%= m.id %>/edit" class="action-link">Edit</a></td>
+                        <%if (user.username === "admin") {%>
+                            <a href="manga/<%= m.id %>/edit" class="action-link">Edit</a></td>
+                        <%}%>
                     </tr>
                 <% } %>
                 </tbody>
